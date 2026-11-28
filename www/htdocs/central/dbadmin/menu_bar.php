@@ -139,8 +139,14 @@ unset($_SESSION["Server_Path"]);
 			case "exportiso":
 				document.admin.base.value = base
 				document.admin.cipar.value = base + ".par"
-				document.admin.action = "../dataentry/exporta_txt.php"
+				document.admin.action = "../dataentry/exporta_iso.php"
 				document.admin.tipo.value = "iso"
+				break;
+			case "exportjson":
+				document.admin.base.value = base
+				document.admin.cipar.value = base + ".par"
+				document.admin.action = "../dataentry/exporta_json.php"
+				document.admin.tipo.value = "json"
 				break;
 			case "barcodesearch": //Marino barcode search
 				document.admin.base.value = base
@@ -156,6 +162,11 @@ unset($_SESSION["Server_Path"]);
 				document.admin.base.value = base
 				document.admin.cipar.value = base + ".par"
 				document.admin.action = "../utilities/addcopiesdatabase.php"
+				break;
+			case "sync_copies_to_loanobjects": //Marino Script
+				document.admin.base.value = base
+				document.admin.cipar.value = base + ".par"
+				document.admin.action = "../utilities/sync_copies_to_loanobjects.php"
 				break;
 			case "copiesocurrenciesreport": //Marcos Script
 				document.admin.base.value = base
@@ -309,6 +320,7 @@ unset($_SESSION["Server_Path"]);
 		<li><a href="#"><?php echo $msgstr["cnv_export"] . "/" . $msgstr["cnv_import"] ?></a>
 			<ul>
 				<li><a href='Javascript:EnviarFormaMNT("exportiso","<?php echo $msgstr["cnv_export"] . " " . $msgstr["cnv_iso"] ?>")'><?php echo $msgstr["cnv_export"] . " " . $msgstr["cnv_iso"] ?></a></li>
+				<li><a href='Javascript:EnviarFormaMNT("exportjson","<?php echo $msgstr["export_json_title"] ?? ''; ?>")'><?php echo $msgstr["export_json_title"] ?? ''; ?></a></li>
 				<li><a href='Javascript:EnviarFormaMNT("importiso","<?php echo $msgstr["cnv_import"] . " ISO " . $msgstr["archivo"] ?>")'><?php echo $msgstr["cnv_import"] . " ISO " . $msgstr["archivo"] ?></a></li>
 				<li><a href='Javascript:EnviarFormaMNT("matchisofdt","<?php echo $msgstr["matchisofdt"] ?>")'><?php echo $msgstr["matchisofdt"] ?></a></li>
 				<li><a href='Javascript:EnviarFormaMNT("uploadfile","<?php echo $msgstr["uploadfile"] ?>")'><?php echo $msgstr["uploadfile"] ?></a></li>
@@ -346,6 +358,7 @@ unset($_SESSION["Server_Path"]);
 
 						<li><a href='Javascript:EnviarFormaMNT("addloanobj","<?php echo $msgstr["addLOfromDB_mx"] ?>")'><?php echo $msgstr["addLOfromDB_mx"] ?></a></li>
 						<li><a href='Javascript:EnviarFormaMNT("addloanobjectcopies","<?php echo $msgstr["addLOwithoCP_mx"] ?>")'><?php echo $msgstr["addLOwithoCP_mx"] ?></a></li>
+						<li><a href='Javascript:EnviarFormaMNT("sync_copies_to_loanobjects", "<?php echo $msgstr["sync_copies_to_lo"]; ?>")'><?php echo $msgstr["sync_copies_to_lo"]; ?></a></li>
 						<li><a href='Javascript:EnviarFormaMNT("addcopiesdatabase","<?php echo $msgstr["addCPfromDB_mx"] ?>")'><?php echo $msgstr["addCPfromDB_mx"] ?></a></li>
 						<li><a href='Javascript:EnviarFormaMNT("barcodesearch","<?php echo $msgstr["barcode_search"] ?>")'><?php echo $msgstr["barcode_search"] ?></a></li>
 						<!--<li><a href='Javascript:EnviarFormaMNT("barcodecheck","<?php echo "Barcode check" ?>")'><?php echo "Barcode check" ?></a></li>-->

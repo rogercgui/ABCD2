@@ -4,6 +4,7 @@
 2025-09-28 rogercgui added check if indice.ix has fields with columnas to show button
 2025-11-18 rogercgui corrected to use $hide_filter variable
 2026-03-24 rogercgui Change the layout to make it look more balanced; Create a valid conditional for the search button.
+2026-06-16 rogercgui Added a UX fix to allow the URL to open the index menu by default if requested.
 */
 ?>
 
@@ -20,14 +21,15 @@ if (!isset($titulo_pagina)) {
 	<?php
 	} else {
 		if ($base != "") {
-			// VERIFICAÇÃO ADICIONADA
 			if (isset($bd_list[$base])) {
 				echo "<h6 class=\"text-dark\">" . $bd_list[$base]["titulo"] . "</h6>";
 				$yaidentificado = "S";
 				if (isset($_REQUEST["coleccion"]) && $_REQUEST["coleccion"] != "") {
 					$_REQUEST["coleccion"] = urldecode($_REQUEST["coleccion"]);
 					$cc = explode('|', $_REQUEST["coleccion"]);
-					echo " > <i>" . $cc[1] . "</i>";
+					if (isset($cc[1])) {
+						echo " > <i>" . htmlspecialchars($cc[1], ENT_QUOTES, 'UTF-8') . "</i>";
+					}
 				}
 			} else {
 				// Se a base não existe no array, exibe uma mensagem de erro
@@ -47,12 +49,12 @@ if (!isset($mostrar_libre) || $mostrar_libre != "N") {
 			<input type="hidden" name="page" value="startsearch">
 			<input type="hidden" name="target_db" id="target_db_input" value="">
 			<?php
-			if (isset($_REQUEST["db_path"])) echo "<input type=hidden name=db_path value=" . $_REQUEST["db_path"] . ">\n";
-			if (isset($lang)) echo "<input type=hidden name=lang value=" . $lang . ">\n";
-			if (isset($_REQUEST["Formato"])) echo "<input type=hidden name=indice_base value=" . $_REQUEST["Formato"] . ">\n";
-			if (isset($_REQUEST["indice_base"])) echo "<input type=hidden name=indice_base value=" . $_REQUEST["indice_base"] . ">\n";
-			if ($base != "") echo "<input id=base type=hidden name=base value=" . $base . ">\n";
-			if (isset($_REQUEST["modo"])) echo "<input type=hidden name=modo value=" . $_REQUEST["modo"] . ">\n";
+			if (isset($_REQUEST["db_path"])) echo "<input type=hidden name=db_path value=\"" . htmlspecialchars($_REQUEST["db_path"], ENT_QUOTES, 'UTF-8') . "\">\n";
+			if (isset($lang)) echo "<input type=hidden name=lang value=\"" . htmlspecialchars($lang, ENT_QUOTES, 'UTF-8') . "\">\n";
+			if (isset($_REQUEST["Formato"])) echo "<input type=hidden name=indice_base value=\"" . htmlspecialchars($_REQUEST["Formato"], ENT_QUOTES, 'UTF-8') . "\">\n";
+			if (isset($_REQUEST["indice_base"])) echo "<input type=hidden name=indice_base value=\"" . htmlspecialchars($_REQUEST["indice_base"], ENT_QUOTES, 'UTF-8') . "\">\n";
+			if ($base != "") echo "<input id=base type=hidden name=base value=\"" . htmlspecialchars($base, ENT_QUOTES, 'UTF-8') . "\">\n";
+			if (isset($_REQUEST["modo"])) echo "<input type=hidden name=modo value=\"" . htmlspecialchars($_REQUEST["modo"], ENT_QUOTES, 'UTF-8') . "\">\n";
 			if (isset($_REQUEST['Sub_Expresion'])) $_REQUEST['Sub_Expresion'] = urldecode(str_replace('~', '', $_REQUEST['Sub_Expresion']));
 			?>
 
@@ -62,7 +64,7 @@ if (!isset($mostrar_libre) || $mostrar_libre != "N") {
 					type="text"
 					name="Sub_Expresion"
 					id="termo-busca"
-					value="<?php if (isset($_REQUEST['Sub_Expresion'])) echo htmlentities($_REQUEST['Sub_Expresion']); ?>"
+					value="<?php if (isset($_REQUEST['Sub_Expresion'])) echo htmlspecialchars($_REQUEST['Sub_Expresion'], ENT_QUOTES, 'UTF-8'); ?>"
 					placeholder="<?php echo $msgstr["front_search"] ?>  ..."
 					autocomplete="off">
 
@@ -119,16 +121,29 @@ if (!isset($mostrar_libre) || $mostrar_libre != "N") {
 								}
 							}
 						}
-
-						if ($mostrar_botao_indice) { ?>
-							<button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1 flex-md-grow-0" onclick="showhide('sub_menu')">
-								<i class="fas fa-list"></i> <?php echo $msgstr["front_indice_alfa"]; ?>
-							</button>
+						if ($mostrar_botao_indice) {
+							// If you're in the integrated search, the button takes you back to the Home screen while preserving the search criteria
+							if (isset($actualScript) && $actualScript == "buscar_integrada.php") {
+								$url_home_indice = "index.php";
+								$params = array();
+								if ($base != "") $params['base'] = $base;
+								if (isset($actual_context) && $actual_context != "") $params['ctx'] = $actual_context;
+								$params['open_index'] = 'Y'; // It tells the Home page that the index should open right away!
+								$url_home_indice .= (!empty($params)) ? "?" . http_build_query($params) : "";
+					?>
+								<button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1 flex-md-grow-0" onclick="window.location.href='<?php echo $url_home_indice; ?>'">
+									<i class="fas fa-list"></i> <?php echo $msgstr["front_indice_alfa"]; ?>
+								</button>
+							<?php } else { ?>
+								<button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1 flex-md-grow-0" onclick="showhide('sub_menu')">
+									<i class="fas fa-list"></i> <?php echo $msgstr["front_indice_alfa"]; ?>
+								</button>
 					<?php }
+						}
 					} ?>
 
 					<?php
-					// VALIDAÇÃO DA BUSCA AVANÇADA
+					// VALIDATE ADVANCED SEARCH
 					$BusquedaAvanzada = "N";
 					$file_av = "";
 					if (isset($_REQUEST["modo"]) && $_REQUEST["modo"] == "integrado") {
@@ -151,15 +166,18 @@ if (!isset($mostrar_libre) || $mostrar_libre != "N") {
 
 					if ($BusquedaAvanzada == "S") { ?>
 						<button type="button" class="btn btn-outline-secondary btn-sm flex-grow-1 flex-md-grow-0" onclick="javascript:document.detailed.submit();">
-							<i class="fas fa-sliders-h"></i> <?php echo $msgstr["front_buscar_a"] ?>
+							<i class="fas fa-sliders-h"></i> <?php echo $msgstr["buscar_a"] ?>
 						</button>
 					<?php } ?>
 				</div>
 			</div>
 
-			<?php if (!isset($_REQUEST["submenu"]) || $_REQUEST["submenu"] != "N") { ?>
+			<?php if (!isset($_REQUEST["submenu"]) || $_REQUEST["submenu"] != "N") {
+				// UX FIX: Checks whether the URL requested that the menu open by default
+				$display_status = (isset($_REQUEST["open_index"]) && $_REQUEST["open_index"] == 'Y') ? 'block' : 'none';
+			?>
 				<div style="clear:both;"></div>
-				<div id="sub_menu" style="display: none;" class="mt-2 p-3 bg-light border rounded">
+				<div id="sub_menu" style="display: <?php echo $display_status; ?>;" class="mt-2 p-3 bg-light border rounded">
 					<?php
 					if ($multiplesBases == "Y" && $base != "") {
 						$dbname = $base;

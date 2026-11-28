@@ -19,6 +19,7 @@
  * 2025-09-05 rogercgui Improved meta tags for SEO.
  * 2025-09-22 rogercgui Added cache control headers to prevent caching issues.
  * 2025-10-01 rogercgui Added Dark Mode class to body based on cookie.
+ * 2026-09-29 rogercgui Added a hook for additional head content if the function exists.
  * -------------------------------------------------------------------------
  */
 
@@ -40,7 +41,9 @@ header("Pragma: no-cache"); // Para HTTP/1.0
 //include ("get_ip_address.php");
 //session_cache_limiter("private_no_expire");
 
-$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]/";
+// FIX: Provide a fallback for HTTP_HOST to prevent undefined key warnings
+$http_host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://{$http_host}/";
 $ActualDir = getcwd();
 
 //foreach ($_REQUEST as $var => $value) echo "$var=>$value<br>";
@@ -99,6 +102,12 @@ $ActualDir = getcwd();
     <?php echo $googleAnalyticsCode; ?>
     <?php echo $CustomStyle; ?>
 
+    <?php
+    // Add hook for additional head content if the function exists
+    if (function_exists('abcd_run_hook')) {
+        echo abcd_run_hook('opac_head_end', '');
+    }
+    ?>
 </head>
 
 <body class="<?php echo getDarkModeClass(); ?>">
@@ -115,15 +124,17 @@ $ActualDir = getcwd();
             ?>
 
             <div class="container-fluid"> <?php
-                    // =========================================================================
-                    // LAYOUT 1: FULL-WIDTH SEARCH (Layout 'SL' or 'N' / Home)
-                    // Occupies 100% of the width, staying above the sidebar
-                    // =========================================================================
-                    if ($sidebar === 'SL' || !$show_sidebar): ?>
+                                            // =========================================================================
+                                            // LAYOUT 1: FULL-WIDTH SEARCH (Layout 'SL' or 'N' / Home)
+                                            // Occupies 100% of the width, staying above the sidebar
+                                            // =========================================================================
+                                            if ($sidebar === 'SL' || !$show_sidebar): ?>
                     <div class="row">
-                        <div class="col-12 px-4">
-                            <div id="searchBox" class="card bg-white p-4 mb-4 rounded-0 shadow-sm">
-                                <?php
+                        <div class="col-12 px-4 mt-4">
+                            <?php if ($is_search_page): ?><div class="collapse" id="collapseSearchForm"><?php endif; ?>
+
+                                <div id="searchBox" class="card bg-white p-4 mb-4 rounded-0 shadow-sm">
+                                    <?php
                                                 switch ($search_form) {
                                                     case 'free':
                                                         include("components/search_free.php");
@@ -137,8 +148,11 @@ $ActualDir = getcwd();
                                                         include("components/search_free.php");
                                                         break;
                                                 }
-                                ?>
-                            </div>
+                                    ?>
+                                </div>
+
+                                <?php if ($is_search_page): ?>
+                                </div><?php endif; ?>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -167,23 +181,28 @@ $ActualDir = getcwd();
                                 // Occupies only the space of the main column, following the loop
                                 // =========================================================================
                                 if ($sidebar === 'Y' && $show_sidebar): ?>
-                                    <div id="searchBox" class="card bg-white p-4 mb-4 rounded-0 shadow-sm">
-                                        <?php
-                                        switch ($search_form) {
-                                            case 'free':
-                                                include("components/search_free.php");
-                                                break;
-                                            case 'detailed':
-                                            case 'detalle':
-                                            case 'avanzada':
-                                                include("components/search_detailed.php");
-                                                break;
-                                            default:
-                                                include("components/search_free.php");
-                                                break;
-                                        }
-                                        ?>
-                                    </div>
+                                    <?php if ($is_search_page): ?><div class="collapse" id="collapseSearchForm"><?php endif; ?>
+
+                                        <div id="searchBox" class="card bg-white p-4 mb-4 rounded-0 shadow-sm">
+                                            <?php
+                                            switch ($search_form) {
+                                                case 'free':
+                                                    include("components/search_free.php");
+                                                    break;
+                                                case 'detailed':
+                                                case 'detalle':
+                                                case 'avanzada':
+                                                    include("components/search_detailed.php");
+                                                    break;
+                                                default:
+                                                    include("components/search_free.php");
+                                                    break;
+                                            }
+                                            ?>
+                                        </div>
+
+                                        <?php if ($is_search_page): ?>
+                                        </div><?php endif; ?>
                                 <?php endif; ?>
 
                                 <?php $_REQUEST["base"] = $actualbase ?? ''; ?>

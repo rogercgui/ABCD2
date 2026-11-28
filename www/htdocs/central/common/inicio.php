@@ -17,6 +17,7 @@
 2026-03-11 fho4abcd Added ip check
 2026-03-12 fho4abcd Improved ip check
 2026-03-17 fho4abcd IP check shows message (was in function)
+2026-10-06 rogercgui Add check session status before starting a new session to avoid warnings in the log file. Fixes a bug where the script was trying to start a new session even if one was already active, causing a warning message to be logged.
 */
 global $Permiso, $arrHttp,$valortag,$nombre;
 $arrHttp=Array();
@@ -71,7 +72,7 @@ Global $arrHttp,$msgstr,$retorno,$setcaptcha;
 
 
 function LeerRegistroLDAP() {
-// la variable $llave permite retornar alguna marca que esté en el formato de salida
+// la variable $llave permite retornar alguna marca que estÃ© en el formato de salida
 // identificada entre $$LLAVE= .....$$
 
 $llave_pft="";
@@ -106,7 +107,7 @@ global $llamada, $valortag,$maxmfn,$arrHttp,$OS,$Bases,$xWxis,$Wxis,$Mfn,$db_pat
 			if (is_integer($pos)) {
 				$tag=trim(substr($linea,0,$pos));
 	//
-	//El formato ALL envía un <br> al final de cada línea y hay que quitarselo
+	//El formato ALL envÃ­a un <br> al final de cada lÃ­nea y hay que quitarselo
 	//linea
 
 				$linea=rtrim(substr($linea, $pos+2,strlen($linea)-($pos+2)-5));
@@ -295,26 +296,26 @@ if (isset($arrHttp["Opcion"]) and $arrHttp["Opcion"]=="chgpsw" ){
 
 if (!isset($_SESSION["Expresion"])) $_SESSION["Expresion"]="";
 
-if (isset($arrHttp["login"])){
+if (isset($arrHttp["login"])) {
 	VerificarCaptcha();
 	global $use_ldap;
-	if($use_ldap){
+	if ($use_ldap) {
 		VerificarUsuarioLDAP();
 	} else {
 		VerificarUsuario();
 	}
-	// Regenerate the session ID to cope session fixation attacks
-	// More info https://owasp.org/www-community/attacks/Session_fixation
-	// This is only one step in increasing security. More actions have to be added (sometime)
+
+	// Refreshes only at the exact moment of a successful login
 	session_regenerate_id(true);
 
-        if (isset($arrHttp["lang"]) && $arrHttp["lang"]!="") {
-            $_SESSION["lang"]=$arrHttp["lang"];
-        } else {
-            $_SESSION["lang"]=$lang;
-        }
-	$_SESSION["login"]=$arrHttp["login"];
-	$_SESSION["nombre"]=$nombre;
+	if (isset($arrHttp["lang"]) && $arrHttp["lang"] != "") {
+		$_SESSION["lang"] = $arrHttp["lang"];
+	} else {
+		$_SESSION["lang"] = $lang;
+	}
+
+	$_SESSION["login"] = $arrHttp["login"];
+	$_SESSION["nombre"] = $nombre;
 }
 
 if (!isset($_SESSION["permiso"])){

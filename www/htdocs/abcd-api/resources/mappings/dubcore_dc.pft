@@ -1,0 +1,15 @@
+'          <oai_dc:dc
+                  xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+                  xmlns:dc="http://purl.org/dc/elements/1.1/"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+                  http://www.openarchives.org/OAI/2.0/oai_dc.xsd">'/
+
+if p(v1) then ( '<dc:title><![CDATA[',v1,']]></dc:title>'/ ) fi,
+if p(v2) then ( '<dc:creator><![CDATA[',v2,']]></dc:creator>'/ ) fi,
+if p(v3) then ( '<dc:subject><![CDATA[',v3,']]></dc:subject>'/ ) fi,
+if p(v7) then ( '<dc:date><![CDATA[',v7,']]></dc:date>'/ ) fi,
+if p(v56) then ( '<dc:description><![CDATA[',v56,']]></dc:description>'/ ) fi,
+if p(v111) then ( '<dc:identifier><![CDATA[',v111,']]></dc:identifier>'/ ) fi,
+
+'          </oai_dc:dc>'/

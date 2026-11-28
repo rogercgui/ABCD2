@@ -6,6 +6,12 @@
  * 
  * Description: Renderer for text fields in the ABCD data entry editor.
  * This class generates the HTML for rendering text input fields based on the field configuration and options provided. It supports various input types, including single-line text, multi-line textareas, password fields, and auto-increment fields, with appropriate handling for each type.
+ * 
+ * Change log:
+ * - 2026-04-19: Initial creation of the TextRenderer class with the render method to generate HTML for text fields.
+ * - 2026-05-01: Added comments and documentation for the render method and its parameters.
+ * - 2026-06-10: Implemented support for password fields with optional secure password validation based on configuration settings.
+ * - 2026-06-11: Refactored the render method to improve readability and maintainability, and added handling for auto-increment fields with permission checks for assigning control numbers.
  */
 
 
@@ -31,6 +37,10 @@ class TextRenderer {
                 break;
             case "DC":
                 $t[7] = "DC";
+                break;
+            case "HASH":
+                $t[0] = "F";
+                $t[7] = "HASH";
                 break;
         }
         $tipo = rtrim($t[7]);
@@ -61,16 +71,42 @@ class TextRenderer {
         }
         if ($rep == 1 and $numl == 0) $numl = 1;
         if ($numl == 0) $numl = 1;
-        $valortag[$tag] = rtrim($valortag[$tag]);
+        $valortag[$tag] = isset($valortag[$tag]) ? rtrim($valortag[$tag]) : "";
         $dummy = explode("\n", $valortag[$tag]);
         $occurs = count($dummy);
         if ($ver) {
             foreach ($dummy as $lin) {
                 if ($ksc > 0 and trim($delimsc) != "") $lin = DecodificaSubCampos($lin, $ksc, $subc, $delimsc);
-                if ($tipo != "I") echo $lin . "";
+                if ($tipo != "I") {
+                    if ($tipo == "HASH") {
+                        echo "<span style='font-family: monospace; word-break: break-all; color: #495057;'>" . htmlspecialchars($lin, ENT_QUOTES, 'UTF-8') . "</span>";
+                    } else {
+                        echo $lin . "";
+                    }
+                }
             }
         } else {
             $campo = rtrim($valortag[$tag]);
+
+            if (($tipo == "HASH") && trim($campo) == "") {
+                // Generate a random 64-character hex string (simulate SHA-256)
+                $campo = bin2hex(random_bytes(32));
+
+                // Update the global array so HashRenderer can read the newly generated value
+                $valortag[$tag] = $campo;
+            }
+
+            // Temporarily injects "^_" so that editarocurrencias.js doesn't go blank.
+            if (substr($subc, 0, 1) == '_') {
+                $linhas = explode("\n", $campo);
+                foreach ($linhas as &$linha) {
+                    if (trim($linha) != "" && substr($linha, 0, 1) != '^') {
+                        $linha = "^_" . $linha;
+                    }
+                }
+                $campo = implode("\n", $linhas);
+            }
+
             if ($numl < count($dummy)) $numl = count($dummy);
             if ($numl > 30) {
                 $numl = 30;
@@ -84,7 +120,7 @@ class TextRenderer {
             if ($tipo == "U") {
                 UploadRenderer::renderInput($tag, $campo, $numl, $cols, "", $maxlength);
             } else {
-                if (($numl > 1 or $rep == "1") and $tipo != "AI") {
+                if (($numl > 1 or $rep == "1") and $tipo != "AI" and $tipo != "HASH") {
                 if ($len == 0) $len = "100%";
                 if ($tipo == "RO" or $tipo == "SRO" or $tipo == "MRO")
                     $it = "text\" onfocus=blur()";
@@ -140,6 +176,10 @@ class TextRenderer {
                             $it = "text";
                             $onfocus = "onfocus=blur()";
                             break;
+                        case "HASH":
+                            $it = "text\" readonly style=\"box-sizing:border-box; padding: 6px; border: 1px solid #ccc; border-radius: 3px; font-family: monospace; font-size: 13px; flex-grow: 1; background-color: #e9ecef; color: #6c757d; cursor: not-allowed;\" title=\"Este hash é imutável e gerado criptograficamente pelo sistema.\"";
+                            $onfocus = "onfocus=blur()";
+                            break;
                         case "N":
                             $it = "text";
                             $onfocus = "onfocus=blur()";
@@ -160,28 +200,36 @@ class TextRenderer {
                     }
                     if ($maxlength != 0)
                         echo "<a style=\"text-decoration:none\" onMouseover=\"ddrivetip(document.forma1.tag" . $tag . ".value,'linen',300 )\"; onMouseout=\"hideddrivetip()\"; onclick=\"hideddrivetip()\">";
-                    if ($tipo != "AI") {
+                    
+                    if ($tipo == "HASH") {
+                        echo "<div style='display: flex; align-items: center; gap: 8px; width: 100%; max-width: 600px;'>";
+                        echo "<i class='fas fa-shield-alt' style='color: #28a745;' title='Hash de Segurança'></i>";
                         echo '<input type="' . $it . '" ' . $onfocus . ' name=tag' . $tag . ' id="tag' . $tag . '" size="' . $len . '"';
                         if ($maxlength > 0) {
-                            echo ' maxlength="' . $maxlength . '" "';
+                            echo ' maxlength="' . $maxlength . '" ';
+                        }
+                        echo ' value="' . $campo . '" ' . $arrow . '>';
+                        echo "<a href='javascript:void(0)' onclick='navigator.clipboard.writeText(document.getElementById(\"tag$tag\").value)' class='bt-fdt' title='Copiar Hash'><i class='far fa-copy'></i></a>";
+                        echo "</div>";
+                    } else if ($tipo != "AI") {
+                        echo '<input type="' . $it . '" ' . $onfocus . ' name=tag' . $tag . ' id="tag' . $tag . '" size="' . $len . '"';
+                        if ($maxlength > 0) {
+                            echo ' maxlength="' . $maxlength . '" ';
                         }
                         echo ' value="' . $campo . '" ' . $arrow . '>';
                     }
+
                     if ($maxlength != 0)
                         echo "</a>";
                     if ($tipo == "AI") {
-                        $archivo = $db_path . $arrHttp["base"] . "/data/control_number.cn";
-                        if (!file_exists($archivo)) {
-                            $fp = fopen($archivo, "w");
-                            $res = fwrite($fp, "");
-                            fclose($fp);
-                        } else {
-                            $fp = file($archivo);
-                            $last_cn = implode("", $fp) + 1;
-                        }
+                        // Extract the desired length from the FDT (Column 10, index 9)
+                        $fieldLength = isset($t[9]) && is_numeric(explode('/', $t[9])[0]) ? (int)explode('/', $t[9])[0] : 0;
+
+                        // Get the safe preview of the next ID without locking it yet
+                        $last_cn = \ABCD\Common\AutoIncrementHelper::getNextValue($db_path, $arrHttp["base"], $fieldLength, false);
                         echo '<input type="' . $it . '" ' . $onfocus . ' name=tag' . $tag . ' id="tag' . $tag . '" size="' . $len . '"';
                         if ($maxlength > 0) {
-                            echo ' maxlength="' . $maxlength . '" "';
+                            echo ' maxlength="' . $maxlength . '" ';
                         }
                         echo ' placeholder="' . $last_cn . '" value="' . $campo . '" ' . $arrow . '>';
                         if (
@@ -245,6 +293,7 @@ class TextRenderer {
             if ($tipo == "SRO" or $tipo == "MRO") {
                 echo "<a href=\"javascript:Limpiar(document.forma1.tag$tag)\">borrar</a>";
             }
+
             if ($tipo != "I") echo "</td></tr>\n";
         }
     }

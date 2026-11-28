@@ -1,4 +1,5 @@
 UNICODE=0
+SUBFIELDS_INLINE=N
 ROOT=%path_database%biblo/collection/
 COLLECTION=%path_database%biblo/collection/
 DIRTREE_EXT=*.def,*.iso,*.png,*.gif,*.jpg,*.pdf,*.xrf,*.mst,*.n01,*.n02,*.l01,*.l02,*.cnt,*.ifp,*.fmt,*.fdt,*.pft,*.fst,*.tab,*.txt,*.par,*.html,*.zip,

@@ -4,6 +4,7 @@
 20220711 fho4abcd Use $actparfolder as location for .par files
 20230106 fho4abcd Use div-helper, improve human readability, removed trailing \n before explosion of value
 20260324 rogecgui Fix PHP 8 bug in CodificaSubCampos: prevent empty delimiter from swallowing the first character of a field
+20260707 rogercgui Fix collumn width in the output of duplicate validation;
 */
 
 
@@ -66,32 +67,54 @@ global $arrHttp,$db_path,$Wxis,$xWxis,$wxisUrl,$fdt,$msgstr,$def,$actparfolder;
 }
 
 /*====================================================*/
-function CodificaSubCampos($campo,$numsubc,$subc,$delimsc){
-$valores=explode("\n",$campo);
-$salida="";
- 	foreach ($valores as $lin){
-		$lin=trim($lin);
-		if($lin!=""){
- 			for ($isc=0;$isc<strlen($subc);$isc++){
-   				$delim=substr($delimsc,$isc,1);
-   				if ($isc==0){
-					if (substr($subc,$isc,1)!=" " and substr($subc,$isc,1)!="_") {
-				    	$lin='^'.substr($subc,$isc,1).$lin;
-					}
-   				}else{
-                    if ($delim != "") {  
-                        $pos = strpos($lin, $delim);
-                        if (is_integer($pos)) {
-                            $lin = substr($lin, 0, $pos) . '^' . substr($subc, $isc, 1) . trim(substr($lin, $pos + 1));
+function CodificaSubCampos($campo, $numsubc, $subc, $delimsc)
+{
+    $valores = explode("\n", $campo);
+    $salida = "";
+
+    foreach ($valores as $lin) {
+        $lin = trim($lin);
+
+        if ($lin != "") {
+            for ($isc = 0; $isc < strlen($subc); $isc++) {
+                $delim = substr($delimsc, $isc, 1);
+                $letra_subc = substr($subc, $isc, 1);
+
+                if ($isc == 0) {
+                    if ($letra_subc != " " && $letra_subc != "_") {
+                        // Avoid duplicating the prefix of the first subfield if it is already filled in
+                        if (substr($lin, 0, 2) !== '^' . $letra_subc) {
+                            $lin = '^' . $letra_subc . $lin;
                         }
                     }
-   				}
+                } else {
+                    if ($delim != "") {
+                        $marcador = '^' . $letra_subc;
 
-  			}
-	  		$salida=$salida."\n".$lin;
-		}
- 	}
- 	return $salida;
+                        // CRITICAL: Only attempt to convert the delimiter character (e.g. “(”) 
+                        // if the subfield marker (e.g. “^r”) does NOT YET exist in the string.
+                        if (strpos($lin, $marcador) === false) {
+
+                            $pos = strpos($lin, $delim);
+
+                            if ($pos !== false) {
+                                $lin = substr($lin, 0, $pos) . $marcador . trim(substr($lin, $pos + 1));
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Generates the output by fixing the original bug that left a \n at the start of the string
+            if ($salida === "") {
+                $salida = $lin;
+            } else {
+                $salida .= "\n" . $lin;
+            }
+        }
+    }
+
+    return $salida;
 }
 
 /*====================================================*/
@@ -249,20 +272,25 @@ function ActualizarRegistro($debugparameter=null){
     } // end foreach ($vars as $fdt
 
     // debug echo "<br>variables=";var_dump($variables);echo "<br>";
-    if (isset($arrHttp["check_select"])){
-        $dummy=array();
-        $dummy=explode("\n",$arrHttp["check_select"]);
-        foreach ($dummy as $value){
-            if (trim($value)!=""){
-                $ixD=strpos($value,"_");
-                if ($ixD>0){
-                    $parte1=substr($value,0,$ixD);
-                    $parte2=substr($value,$ixD+1);
-                    $k=trim(substr($parte1,3));
-                    $key=trim(substr($parte1,3));
-                    if (strlen($key)==1) $key="000".$key;
-                    if (strlen($key)==2) $key="00".$key;
-                    if (strlen($key)==3) $key="0".$key;
+    $tags_in_check_select = array(); // NEW: Array for tracking tags already processed by JS
+
+    if (isset($arrHttp["check_select"])) {
+        $dummy = array();
+        $dummy = explode("\n", $arrHttp["check_select"]);
+        foreach ($dummy as $value) {
+            if (trim($value) != "") {
+                $ixD = strpos($value, "_");
+                if ($ixD > 0) {
+                    $parte1 = substr($value, 0, $ixD);
+                    $parte2 = substr($value, $ixD + 1);
+                    $k = trim(substr($parte1, 3));
+                    $key = trim(substr($parte1, 3));
+
+                    $tags_in_check_select["tag" . $k] = true; // NOVO: Marca a tag como processada
+
+                    if (strlen($key) == 1) $key = "000" . $key;
+                    if (strlen($key) == 2) $key = "00" . $key;
+                    if (strlen($key) == 3) $key = "0" . $key;
                     //$parte2=stripslashes($parte2);
                     //	$parte2=str_replace("'","&acute;",$parte2);
                     unset($p2);
@@ -278,13 +306,19 @@ function ActualizarRegistro($debugparameter=null){
         // debug echo "<br>VC after check select=".$VC."<br>";
     } // end isset($arrHttp["check_select"]
 
-    if ($arrHttp["Opcion"]!="eliminar" and isset($variables)){
-        foreach ($variables as $key => $lin){
+    if ($arrHttp["Opcion"] != "eliminar" and isset($variables)) {
+        foreach ($variables as $key => $lin) {
+
+            // NEW: Prevents duplication by ignoring the tag if it has already been processed via the check_select route
+            if (isset($tags_in_check_select[$key])) {
+                continue;
+            }
+
             //Lines whose content is empty should not be deleted
             //because this means that you want to delete the field from the record
-            $key=trim(substr($key,3));
-            $k=$key;
-            $ixPos=strpos($key,"_");
+            $key = trim(substr($key, 3));
+            $k = $key;
+            $ixPos = strpos($key, "_");
             if (!$ixPos===false) {
                 $key=substr($key,0,$ixPos-1);
             }

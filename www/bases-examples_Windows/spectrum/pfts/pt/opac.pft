@@ -1,0 +1,366 @@
+/* 1. ESTILOS CSS (Identidade Visual Bordô + Galeria Responsiva + Inscrições) */
+'<style>
+    :root {
+        --cor-inst: #9e1b32;
+        --cor-inst-hover: #7a1526;
+        --cor-inst-soft: #fbf2f4;
+    }
+    .text-inst { color: var(--cor-inst) !important; }
+    .bg-inst { background-color: var(--cor-inst) !important; color: white; }
+    
+    .btn-inst { 
+        background-color: var(--cor-inst); 
+        color: white; 
+        border: 1px solid var(--cor-inst);
+    }
+    .btn-inst:hover { 
+        background-color: var(--cor-inst-hover); 
+        color: white;
+    }
+    
+    .record-title {
+        font-size: 1.45rem;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-bottom: 0.4rem;
+    }
+    
+    .meta-label {
+        font-weight: 600;
+        color: #666;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .meta-value {
+        font-size: 0.95rem;
+        color: #111;
+    }
+
+    /* Galeria de Miniaturas */
+    .thumb-gallery {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+        justify-content: center;
+    }
+    .thumb-gallery img {
+        width: 52px;
+        height: 52px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        cursor: pointer;
+        transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .thumb-gallery img:hover {
+        transform: scale(1.08);
+        border-color: var(--cor-inst);
+    }
+
+    /* Estilos Específicos para Inscrições (Campo 720) */
+    .insc-card {
+        background-color: #fff;
+        border-left: 4px solid var(--cor-inst);
+        padding: 10px;
+        margin-bottom: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        border-radius: 0 4px 4px 0;
+    }
+    .insc-badge {
+        background-color: #eee;
+        color: #333;
+        font-weight: bold;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        margin-right: 8px;
+    }
+    .insc-local {
+        font-size: 0.85rem;
+        color: #555;
+        margin-right: 10px;
+    }
+    .insc-texto {
+        display: block;
+        margin-top: 5px;
+        font-family: "Courier New", monospace;
+        color: #111;
+        background-color: #f8f9fa;
+        padding: 6px;
+        border-radius: 3px;
+        border: 1px solid #eee;
+    }
+</style>'
+
+/* 2. INÍCIO DO CONTAINER DO REGISTRO */
+'<div class="row record-container mb-5 py-3 border-bottom" id="museu'mfn'">'
+
+    /* --- COLUNA ESQUERDA: DADOS DESCRITIVOS E CURADORIA (75%) --- */
+    '<div class="col-md-9">'
+        
+        /* CABEÇALHO DO OBJETO */
+        '<div class="mb-3">'
+            '<div class="record-title text-inst">'
+                if p(v010) then v010 else 'Objeto sem Título' fi
+            '</div>'
+            
+            if p(v050) then 
+                '<h5 class="text-muted fw-normal mb-2">'v050'</h5>' 
+            fi
+
+            '<div class="d-flex flex-wrap gap-2 mb-3 align-items-center">'
+                if p(v002) then '<span class="badge bg-light text-dark border"><i class="fa fa-barcode"></i> Tombo: 'v002'</span>' fi
+                if p(v060) then '<span class="badge bg-inst"><i class="fa fa-tag me-1"></i>'v060'</span>' fi
+                if p(v020) then '<span class="badge bg-light text-dark border">'v020'</span>' fi
+                if p(v330) then '<span class="badge bg-light text-dark border"><i class="fa fa-clock-o"></i> 'v330'</span>' fi
+            '</div>'
+        '</div>'
+
+        /* DESCRIÇÃO PRINCIPAL (SUMÁRIA) */
+        if p(v100) then 
+            '<div class="card bg-light border-0 mb-3">'
+                '<div class="card-body py-3">'
+                    '<h6 class="card-title text-inst mb-2"><i class="fa fa-align-left me-1"></i> Descrição</h6>'
+                    '<p class="card-text text-secondary" style="font-size: 0.98rem; line-height: 1.6;">'
+                        v100+|<br>|
+                    '</p>'
+                '</div>'
+            '</div>'
+        fi
+
+        /* CONTEXTO HISTÓRICO / MEMÓRIA DO OBJETO (CAMPO 830) */
+        if p(v830) then
+            '<div class="card border-0 mb-3" style="background-color: var(--cor-inst-soft);">'
+                '<div class="card-body py-2 px-3">'
+                    '<small class="text-uppercase fw-bold text-inst" style="font-size:0.75rem;"><i class="fa fa-info-circle me-1"></i> Histórico & Contexto da Peça</small>'
+                    '<div class="text-dark small mt-1" style="line-height:1.5;">'v830'</div>'
+                '</div>'
+            '</div>'
+        fi
+
+        /* ACORDEÃO PARA DETALHAMENTO CURATORIAL */
+        '<div class="accordion accordion-flush" id="accordionSpectrum'mfn'">'
+            
+            /* GRUPO 1: CARACTERÍSTICAS FÍSICAS E MATERIAIS */
+            if p(v200) or p(v210) or p(v220) or p(v230) or p(v110) or p(v120) then
+            '<div class="accordion-item">'
+                '<h2 class="accordion-header" id="headingFisico'mfn'">'
+                    '<button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFisico'mfn'">'
+                        '<i class="fa fa-cube me-2 text-muted"></i> Características Físicas, Técnicas & Dimensões'
+                    '</button>'
+                '</h2>'
+                '<div id="collapseFisico'mfn'" class="accordion-collapse collapse" data-bs-parent="#accordionSpectrum'mfn'">'
+                    '<div class="accordion-body">'
+                        '<div class="row">'
+                             if p(v200) then '<div class="col-md-6 mb-2"><span class="meta-label">Material:</span><br><span class="meta-value">'v200+|, |'</span></div>' fi
+                             if p(v210) then '<div class="col-md-6 mb-2"><span class="meta-label">Suporte:</span><br><span class="meta-value">'v210+|, |'</span></div>' fi
+                             if p(v220) then '<div class="col-md-6 mb-2"><span class="meta-label">Técnica:</span><br><span class="meta-value">'v220+|, |'</span></div>' fi
+                             
+                             /* Dimensões Formatadas */
+                             if p(v230) then 
+                                '<div class="col-md-6 mb-2"><span class="meta-label">Dimensões da Obra:</span><br><span class="meta-value">'
+                                    if p(v230^a) then 'Alt: 'v230^a' cm ' fi
+                                    if p(v230^b) then 'x Larg: 'v230^b' cm ' fi
+                                    if p(v230^c) then 'x Prof: 'v230^c' cm ' fi
+                                    if p(v230^d) then 'x Diâm: 'v230^d' cm ' fi
+                                    if a(v230^a) then v230 fi
+                                '</span></div>' 
+                             fi
+                             
+                             if p(v240) then '<div class="col-md-6 mb-2"><span class="meta-label">Dimensões do Suporte:</span><br><span class="meta-value">'v240'</span></div>' fi
+                             if p(v250) then '<div class="col-md-6 mb-2"><span class="meta-label">Peso:</span><br><span class="meta-value">'v250' g</span></div>' fi
+                             if p(v110) then '<div class="col-12 mt-2 border-top pt-2"><span class="meta-label">Descrição Analítica / Funcional:</span><br><span class="text-muted small">'v110'</span></div>' fi
+                             if p(v120) then '<div class="col-12 mt-2 border-top pt-2"><span class="meta-label">Descrição Física Visual:</span><br><span class="text-muted small">'v120'</span></div>' fi
+                        '</div>'
+                    '</div>'
+                '</div>'
+            '</div>'
+            fi
+
+            /* GRUPO 2: AUTORIA E PRODUÇÃO */
+            if p(v300) or p(v310) or p(v340) or p(v320) then
+            '<div class="accordion-item">'
+                '<h2 class="accordion-header" id="headingAutor'mfn'">'
+                    '<button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAutor'mfn'">'
+                        '<i class="fa fa-paint-brush me-2 text-muted"></i> Autoria, Criação & Origem'
+                    '</button>'
+                '</h2>'
+                '<div id="collapseAutor'mfn'" class="accordion-collapse collapse" data-bs-parent="#accordionSpectrum'mfn'">'
+                    '<div class="accordion-body">'
+                        if p(v300) then '<p class="mb-2"><strong>Autor / Artista:</strong> <span class="text-inst fw-bold">'v300+|<br>|'</span></p>' fi
+                        if p(v310) then '<p class="mb-2"><strong>Fabricante / Editor:</strong> 'v310'</p>' fi
+                        if p(v340) then '<p class="mb-2"><strong>Local / Forma de Produção:</strong> 'v340'</p>' fi
+                        if p(v320) then '<div class="alert alert-light mt-2 small border"><strong>Nota Biográfica / Histórico de Produção:</strong><br>'v320'</div>' fi
+                    '</div>'
+                '</div>'
+            '</div>'
+            fi
+
+            /* GRUPO 3: HISTÓRICO DE AQUISIÇÃO (DADOS PÚBLICOS) */
+            if p(v400) or p(v410) or p(v430) or p(v440) then
+            '<div class="accordion-item">'
+                '<h2 class="accordion-header" id="headingProc'mfn'">'
+                    '<button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseProc'mfn'">'
+                        '<i class="fa fa-history me-2 text-muted"></i> Procedência & Entrada no Acervo'
+                    '</button>'
+                '</h2>'
+                '<div id="collapseProc'mfn'" class="accordion-collapse collapse" data-bs-parent="#accordionSpectrum'mfn'">'
+                    '<div class="accordion-body">'
+                        '<table class="table table-sm table-borderless small mb-0">'
+                             if p(v430) then '<tr><td width="30%" class="text-muted">Forma de Aquisição:</td><td><span class="badge bg-light text-dark border">'v430'</span></td></tr>' fi
+                             if p(v410) then '<tr><td class="text-muted">Data de Entrada:</td><td>'v410'</td></tr>' fi
+                             if p(v400) then '<tr><td class="text-muted">Origem / Procedência:</td><td>'v400'</td></tr>' fi
+                             if p(v440) then '<tr><td class="text-muted">Histórico de Procedência:</td><td>'v440'</td></tr>' fi
+                        '</table>'
+                    '</div>'
+                '</div>'
+            '</div>'
+            fi
+            
+            /* GRUPO 4: INSCRIÇÕES E MARCAS FÍSICAS */
+            if p(v700) or p(v720) then
+            '<div class="accordion-item">'
+                '<h2 class="accordion-header" id="headingInsc'mfn'">'
+                    '<button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInsc'mfn'">'
+                        '<i class="fa fa-pencil-square-o me-2 text-muted"></i> Inscrições, Marcas & Assinaturas'
+                    '</button>'
+                '</h2>'
+                '<div id="collapseInsc'mfn'" class="accordion-collapse collapse" data-bs-parent="#accordionSpectrum'mfn'">'
+                    '<div class="accordion-body bg-light">'
+                         if p(v710) then '<div class="mb-2 small text-muted"><strong>Total de Inscrições Identificadas:</strong> 'v710'</div>' fi
+                         
+                         /* Repetição do Grupo 720 */
+                         if p(v720) then 
+                            (
+                                '<div class="insc-card">'
+                                    if p(v720^a) then '<span class="insc-badge">'v720^a'</span>' fi
+                                    
+                                    '<span class="insc-local"><i class="fa fa-map-marker text-muted"></i> '
+                                        if v720^b = 'f.c.s.e.' then 'Frente - Canto Superior Esquerdo' fi
+                                        if v720^b = 'f.ac.c.'  then 'Frente - Acima ao Centro' fi
+                                        if v720^b = 'f.c.s.d.' then 'Frente - Canto Superior Direito' fi
+                                        if v720^b = 'f.c.e.'   then 'Frente - Centro à Esquerda' fi
+                                        if v720^b = 'f.c.'     then 'Frente - Centro' fi
+                                        if v720^b = 'f.c.d.'   then 'Frente - Centro à Direita' fi
+                                        if v720^b = 'f.c.i.e.' then 'Frente - Canto Inferior Esquerdo' fi
+                                        if v720^b = 'f.ab.c.'  then 'Frente - Abaixo ao Centro' fi
+                                        if v720^b = 'f.c.i.d.' then 'Frente - Canto Inferior Direito' fi
+                                        if v720^b = 'm.ac.' then 'Moldura - Acima' fi
+                                        if v720^b = 'm.ab.' then 'Moldura - Abaixo' fi
+                                        if v720^b = 'm.e.'  then 'Moldura - Esquerda' fi
+                                        if v720^b = 'm.d.'  then 'Moldura - Direita' fi
+                                        if v720^b = 'v.c.s.e'  then 'Verso - Canto Superior Esquerdo' fi
+                                        if v720^b = 'v.ac.c.'  then 'Verso - Acima ao Centro' fi
+                                        if v720^b = 'v.c.s.d'  then 'Verso - Canto Superior Direito' fi
+                                        if v720^b = 'v.c.e.'   then 'Verso - Centro à Esquerda' fi
+                                        if v720^b = 'v.c.'     then 'Verso - Centro' fi
+                                        if v720^b = 'v.c.d.'   then 'Verso - Centro Direito' fi
+                                        if v720^b = 'v.c.i.e.' then 'Verso - Canto Inferior Esquerdo' fi
+                                        if v720^b = 'v.i.c'    then 'Verso - Inferior Centro' fi
+                                        if v720^b = 'v.c.i.d'  then 'Verso - Canto Inferior Direito' fi
+                                        if v720^b = 'chassi ac.' then 'Chassi - Acima' fi
+                                        if v720^b = 'chassi ab.' then 'Chassi - Abaixo' fi
+                                        if v720^b = 'chassi e.'  then 'Chassi - Esquerda' fi
+                                        if v720^b = 'chassi d.'  then 'Chassi - Direita' fi
+                                        if v720^b = 'v.m.ac.' then 'Verso - Moldura - Acima' fi
+                                        if v720^b = 'v.m.e.'  then 'Verso - Moldura - Esquerda' fi
+                                        if v720^b = 'v.m.d.'  then 'Verso - Moldura - Direita' fi
+                                        if v720^b = 'v.m.ab.' then 'Verso - Moldura - Abaixo' fi
+                                        if v720^b = 'f.f.'    then 'Face Frontal' fi
+                                        if v720^b = 'f.p.'    then 'Face Posterior' fi
+                                        if v720^b = 'f.s.'    then 'Face Superior' fi
+                                        if v720^b = 'f.i.'    then 'Face Inferior' fi
+                                        if v720^b = 'f.l.e.'  then 'Face Lateral Esquerda' fi
+                                        if v720^b = 'f.l.d.'  then 'Face Lateral Direita' fi
+                                        if v720^b = 'b.f.f.'    then 'Base - Face Frontal' fi
+                                        if v720^b = 'b.f.p.'    then 'Base - Face Posterior' fi
+                                        if v720^b = 'b.f.s.'    then 'Base - Face Superior' fi
+                                        if v720^b = 'b.f.i.'    then 'Base - Face Inferior' fi
+                                        if v720^b = 'b.f.l.e.'  then 'Base - Face Lateral Esquerda' fi
+                                        if v720^b = 'b.f.l.d.'  then 'Base - Face Lateral Direita' fi
+                                        if v720^b = 'int.f.f'   then 'Interno - Face Frontal' fi
+                                        if v720^b = 'int.f.p'   then 'Interno - Face Posterior' fi
+                                        if v720^b = 'int.f.s'   then 'Interno - Face Superior' fi
+                                        if v720^b = 'int.f.i'   then 'Interno - Face Inferior' fi
+                                        if v720^b = 'int.f.l.e' then 'Interno - Face Lateral Esquerda' fi
+                                        if v720^b = 'int.f.l.d' then 'Interno - Face Lateral Direita' fi
+                                        if a(v720^b) then '' else if v720^b : '.' then '' else v720^b fi fi
+                                    '</span>'
+                                    
+                                    if p(v720^l) then '<small class="text-muted me-2">(Idioma: 'v720^l')</small>' fi
+                                    
+                                    if p(v720^t) then 
+                                        '<span class="insc-texto">“'v720^t'”</span>'
+                                    fi
+                                '</div>'
+                            )
+                         fi
+                    '</div>'
+                '</div>'
+            '</div>'
+            fi
+
+        '</div>' /* Fim Accordion */
+
+    '</div>' /* Fim Coluna Esquerda */
+
+
+    /* --- COLUNA DIREITA: PROTAGONISMO VISUAL, CONJUNTOS E DIREITOS (25%) --- */
+    '<div class="col-md-3 text-center">'
+
+        /* 1. DESTAQUE VISUAL (IMAGEM PRINCIPAL COM LINK PARA AMPLIAR) */
+        if p(v820) or p(v821) then 
+             '<div class="mb-3">'
+                '<div class="shadow-sm p-1 bg-white border rounded position-relative">'
+                    '<a href="/opac/viewer/show_image.php?image='if p(v820) then v820[1] else v821[1] fi'&base=spectrum" target="_blank" title="Clique para ampliar">'
+                        '<img src="/opac/viewer/show_image.php?image='if p(v820) then v820[1] else v821[1] fi'&base=spectrum" class="img-fluid rounded" alt="Imagem do Objeto">'
+                    '</a>'
+                '</div>'
+                
+                /* Tira de Miniaturas se houver mais de uma imagem */
+                if npost(['spectrum'],'REF_'v002) > 0 or p(v820[2]) then
+                    '<div class="thumb-gallery">'
+                        (
+                            if p(v820) then 
+                                '<a href="/opac/viewer/show_image.php?image='v820'&base=spectrum" target="_blank">'
+                                    '<img src="/opac/viewer/show_image.php?image='v820'&base=spectrum" alt="Vista detalhe">'
+                                '</a>'
+                            fi
+                        )
+                    '</div>'
+                fi
+             '</div>'
+        else
+             '<div class="mb-3 p-4 bg-light border rounded text-muted">'
+                '<i class="fa fa-camera-retro fa-3x"></i><br><small class="mt-1 d-block">Sem imagem disponível</small>'
+             '</div>'
+        fi
+
+        /* 2. CONJUNTO / RELAÇÃO PARTE-TODO (CAMPO 600 / 610) */
+        if p(v600) or p(v610) then
+            '<div class="text-start card bg-light border-0 mb-3 p-2">'
+                '<small class="text-muted d-block text-uppercase fw-bold" style="font-size:0.7rem;"><i class="fa fa-sitemap me-1"></i> Conjunto / Coleção</small>'
+                '<div class="fw-bold text-dark small mt-1">'
+                    if p(v610) then v610 else 'Parte de um conjunto' fi
+                    if p(v620) then ' ('v620' peças)' fi
+                '</div>'
+            '</div>'
+        fi
+
+        /* 3. TERMOS DE USO E DIREITOS AUTORAIS (CAMPO 900 - 930) */
+        if p(v900) or p(v920) or p(v930) or p(v520) then
+            '<div class="text-start bg-light p-2 border rounded small">'
+                '<small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size:0.68rem;">Direitos & Acesso</small>'
+                if p(v920) then '<div><strong>Status:</strong> 'v920'</div>' fi
+                if p(v900) then '<div><strong>Titular:</strong> 'v900'</div>' fi
+                if p(v930) then '<div><strong>Licença:</strong> 'v930'</div>' fi
+                if p(v520) then '<div class="text-danger mt-1"><strong>Condição de Acesso:</strong> 'v520'</div>' fi
+            '</div>'
+        fi
+
+    '</div>' /* Fim Coluna Direita */
+
+'</div>' /* Fim Container Row */

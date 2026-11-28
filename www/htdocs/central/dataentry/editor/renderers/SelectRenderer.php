@@ -128,15 +128,17 @@ class SelectRenderer {
                 }
             }
             $subc = rtrim($t[5]);
-            echo "<select name=tag$tag $TipoS id=tag$tag";
+            $TipoS = ($rep == 1) ? " multiple" : "";
+            $nameSuffix = ($rep == 1) ? "[]" : "";
+
+            echo "<select name=\"tag" . $tag . $nameSuffix . "\" $TipoS id=\"tag$tag\"";
             if ($lensel <> 0 and $TipoS == " multiple") {
                 if ($selected == true) $lensel--;
                 echo " size=$lensel";
             }
             echo ">\n";
             if ($selected == false) {
-                echo "<option disabled selected>-" . $msgstr['seloption'] . "-</option>";
-            }
+                echo "<option value=\"\" disabled selected>" . $msgstr["seloption"] . "</option>\n";            }
             $check = "";
             foreach ($opc as $key1 => $key2) {
                 $opcVal = $key2;

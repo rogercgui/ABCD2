@@ -8,8 +8,14 @@
 2022-01-23 rogercgui Option "CABCD" points to settings
 2022-06-13 fho4abcd Removed unused Modulo + html in correct order + clean code
 2022-06-30 fho4abcd Add backtoscript to explore databases folder
+2026-09-04 rogercgui Add hook for plugins to inject central_menu items
+2026-09-22 rogercgui Safe initialisation to prevent the ‘Undefined variable’ error in PHP 8.1+
+2026-11-15 fho4abcd Add missing body tag, unset unused session variable
 */
-//PARA ELIMINAR LAS VARIABLES DE SESSION DEL DIRTREE
+//foreach ($_SESSION as $var => $value) echo "$var = $value<br>";
+//foreach ($arrHttp as $var=>$value) echo "$var = $value<br>";
+
+//TO REMOVE THE SESSION VARIABLES FROM DIRTREE
 unset($_SESSION["root_base"]);
 unset($_SESSION["dir_base"]);
 unset($_SESSION["Folder_Name"]);
@@ -28,6 +34,7 @@ unset($_SESSION["Maxfoldersize"]);
 unset($_SESSION["Last_Level_Node"]);
 unset($_SESSION["Total_Time"]);
 unset($_SESSION["Server_Path"]);
+unset($_SESSION["6_letters_code"]);
 $Permiso=$_SESSION["permiso"];
 $modulo_anterior="";
 if (isset($_SESSION["MODULO"]))
@@ -58,7 +65,7 @@ foreach ($_SESSION["permiso"] as $key=>$value){
 	if (substr($key,0,5)=="CIRC_")  	$circulation="Y";
 	if (substr($key,0,4)=="ACQ_")  		$acquisitions="Y";
 }
-// Se determina el nombre de la página de ayuda a mostrar
+// The name of the help page to be displayed is determined by the current module. The default is cataloging.
 if (!isset($_SESSION["MODULO"])) {
 	if ($central=="Y" and $ixcentral>0) {
 		$arrHttp["modulo"]="catalog";
@@ -72,21 +79,31 @@ if (!isset($_SESSION["MODULO"])) {
 }else{
 	$arrHttp["modulo"]=$_SESSION["MODULO"];
 }
-switch ($arrHttp["modulo"]){
-	case "catalog":
-		$ayuda="homepage.html";
-		$module_name=$msgstr["catalogacion"];
-		$_SESSION["MODULO"]="catalog";
-		break;
-	case "acquisitions":
-		$ayuda="acquisitions/homepage.html";
-		$module_name=$msgstr["acquisitions"];
-		$_SESSION["MODULO"]="acquisitions";
-		break;
-	case "loan":
-		$ayuda="circulation/homepage.html";
-		$module_name=$msgstr["loantit"];
-		$_SESSION["MODULO"]="loan";
+// Safe initialisation to prevent the ‘Undefined variable’ error in PHP 8.1+
+$module_name = "";
+$ayuda = "homepage.html";
+
+switch ($arrHttp["modulo"]) {
+    case "catalog":
+        $ayuda = "homepage.html";
+        $module_name = $msgstr["catalogacion"];
+        $_SESSION["MODULO"] = "catalog";
+        break;
+    case "acquisitions":
+        $ayuda = "acquisitions/homepage.html";
+        $module_name = $msgstr["acquisitions"];
+        $_SESSION["MODULO"] = "acquisitions";
+        break;
+    case "loan":
+        $ayuda = "circulation/homepage.html";
+        $module_name = $msgstr["loantit"];
+        $_SESSION["MODULO"] = "loan";
+        break;
+    default:
+        // Fallback amigável para Plugins ou módulos de terceiros
+        $module_name = ucfirst(htmlspecialchars($arrHttp["modulo"], ENT_QUOTES, 'UTF-8'));
+        $_SESSION["MODULO"] = $arrHttp["modulo"];
+        break;
 }
 if (file_exists($db_path."logtrans/data/logtrans.mst")){
 	if ($_SESSION["MODULO"]!="loan" and $modulo_anterior=="loan"){
@@ -392,6 +409,9 @@ if ($dirtree==1 or $dirtree=="Y"){
 					<span><strong><?php echo $msgstr["expbases"]?></strong></span>
 				</a>
 <?php }
+
+            // HOOK: Plugins can inject central_menu items here
+            echo abcd_run_hook('central_menu', '');
 }?>
             </div>
             <div class="spacer">&#160;</div>
@@ -401,8 +421,6 @@ if ($dirtree==1 or $dirtree=="Y"){
 	}
 }
 // end function Administrador
-
-
 
 function MenuAcquisitionsAdministrator(){
 	include("menuacquisitions.php");
