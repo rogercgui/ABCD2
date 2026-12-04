@@ -1,6 +1,7 @@
 /*
 20210604 gascensio Added CruzarABCD
 20251210 rogercgui Reescreveu a função SendTo para melhorar a lógica de popup e submissão de formulários, além de adicionar suporte para seleção de formato no modal.
+20261204 rogercgui Removed Presentacion() and the image gallery of slide_integrada.php (replaced by the Featured slides section of the home page)
 */
 accion=""
 
@@ -903,85 +904,6 @@ function DiccionarioLibre(Nivel){
 }
 
 
-//GALERIA DE IMAGENES
-
-function Presentacion(base,Expresion,Pagina,Formato){
-	if (document.getElementById("desde")){
-		desde=document.continuar.desde.value-document.continuar.count.value
-		if (desde<=0) desde=1
-		document.buscar.desde.value=desde
-	}
-	document.buscar.base.value=base
-	document.buscar.pagina.value=Pagina
-	switch (Formato){
-		case "galeria":
-			document.buscar.action="slide_integrada.php";
-			break
-		case "ficha":
-			document.buscar.action="buscar_integrada.php";
-			break
-	}
-	//document.buscar.Opcion.value="integrada"
-	document.buscar.Expresion.value=Expresion
-	document.buscar.submit()
-
-}
-
-var i = 0;
-iactual=0;
-var image = new Array();
-var link= new Array();
-var titulo= new Array()
-var ficha=new Array()
-
-var k = image.length-1;
-
-/*
-function ProximaImagen(){
-	iactual=iactual+1
-	if (iactual>=image.length) iactual=0
-	swapImage(iactual)
-
-}
-
-function AnteriorImagen(){
-	iactual=iactual-1
-	if (iactual<0) iactual=0
-	swapImage(iactual)
-
-}
-
-function swapImage(i){
-	iactual=i;
-	var el = document.getElementById("mydiv");
-	el.innerHTML=titulo[i];
-	var img = document.getElementById("slide");
-	img.src= image[i];
-	var a = document.getElementById("link");
-	a.href= link[i];
-	var gal = document.getElementById("galeria");
-	gal.innerHTML=ficha[i];
-}
-*/
-
-function addLoadEvent(func) {
-	var oldonload = window.onload;
-	if (typeof window.onload != 'function') {
-		window.onload = func;
-	} else  {
-		window.onload = function() {
-			if (oldonload) {
-				oldonload();
-			}
-			func();
-		}
-	}
-}
-
-addLoadEvent(function() {
-		//swapImage(0);
-	}
-);
 
 function ActivarIndice(titulo,Opcion,count,posting,prefijo,base){
 	document.activarindice.titulo.value=titulo
