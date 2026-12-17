@@ -9,6 +9,8 @@
 2026-11-16 fho4abcd Improved html code, removed duplicate check for fdt
 2026-11-17 fho4abcd Removed linebreak from MAXMFN
 2026-11-18 fho4abcd Linebreak removal moved to inc_get-dbinfo.php
+2026-12-04 rogercgui Toolbar update (formats, worksheets, record types) inside <script> again: it was printed as text
+2026-12-11 rogercgui top.maxmfn written as a number (as text, "Go to record" compared 5000 > 28816 as strings)
 */
 session_start();
 if (!isset($_SESSION["permiso"])) {
@@ -93,6 +95,8 @@ include("../common/header.php");
                     $fp = file($db_path . $arrHttp["base"] . "/pfts/" . $lang_db . "/formatos.dat");
                 }
             }
+            // The lines below are JavaScript that updates the selects of the toolbar (menu_main.php)
+            echo "<script>\n";
             echo "if (top.ModuloActivo==\"catalog\") top.menu.document.forma1.formato.options.length=0\n";
             $i = -1;
             if (isset($fp)) {
@@ -107,13 +111,13 @@ include("../common/header.php");
                             or isset($_SESSION["permiso"]["CENTRAL_ALL"])
                         ) {
                             $i = $i + 1;
-                            echo "if (top.ModuloActivo==\"catalog\") top.menu.document.forma1.formato.options[$i]=new Option('$nom','$cod')\n";
+                            echo "if (top.ModuloActivo==\"catalog\") top.menu.document.forma1.formato.options[$i]=new Option('" . addslashes($nom) . "','" . addslashes($cod) . "')\n";
                         }
                     }
                 }
             }
             $i = $i + 1;
-            if (isset($_SESSION["permiso"][$arrHttp["base"] . "_pft_ALL"]) or isset($_SESSION["permiso"]["CENTRAL_ALL"]) or $_SESSION["permiso"][$arrHttp["base"] . "_CENTRAL_ALL"]) {
+            if (isset($_SESSION["permiso"][$arrHttp["base"] . "_pft_ALL"]) or isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"][$arrHttp["base"] . "_CENTRAL_ALL"])) {
                 echo "if (top.ModuloActivo==\"catalog\") top.menu.document.forma1.formato.options[$i]=new Option('" . $msgstr["noformat"] . "','')\n";
                 echo "if (top.ModuloActivo==\"catalog\") top.menu.document.forma1.formato.options[$i+1]=new Option('" . $msgstr["all"] . "','ALL')\n";
             }
@@ -141,7 +145,7 @@ include("../common/header.php");
                         ) {
                             $i = $i + 1;
                             $wks_p[$cod] = "Y";
-                            echo "if (top.ModuloActivo==\"catalog\") top.menu.document.forma1.wks.options[$i]=new Option('$nom','$cod')\n";
+                            echo "if (top.ModuloActivo==\"catalog\") top.menu.document.forma1.wks.options[$i]=new Option('" . addslashes($nom) . "','" . addslashes($cod) . "')\n";
                         }
                     }
                 }
@@ -182,6 +186,7 @@ include("../common/header.php");
             } else {
                 echo "top.typeofrecord=\"\"\n";
             }
+            echo "</script>\n";
         }
 
         //The fdt is read to determine the prefix and extraction format of the main entry index field
@@ -254,7 +259,7 @@ include("../common/header.php");
         </div>
         <!-- What is the function of next script? Was present in abcd1.4. Required for navigation-->
         <script>
-        top.maxmfn='<?php echo $LOC_MAXMFN;?>'
+        top.maxmfn=<?php echo (int)$LOC_MAXMFN;?>;
         top.mfn=0
         top.wks=''
         top.Formato=''
