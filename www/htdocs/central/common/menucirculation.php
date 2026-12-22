@@ -137,15 +137,6 @@ if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CI
 					</div>
 					<div class="sectionButtons">
 <?php
-if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CIRC_CIRCALL"]) or isset($_SESSION["permiso"]["CIRC_CIRADMIN"])){
-?>                      <!--a href="javascript:VerificarInicializacion()" class="menuButton databaseButton" on>
-						<a href="../circulation/menu_mantenimiento.php" class="menuButton databaseButton" on>
-							
-							<span><strong><?php echo $msgstr["basedatos"]?></strong></span>
-						</a-->
-<?php
-}
-
 if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CIRC_CIRCALL"]) or isset($_SESSION["permiso"]["CIRC_CIRCFG"])){
 ?>
 						<a href="../circulation/configure_menu.php?encabezado=s" class="menuButton toolsButton">
@@ -178,10 +169,3 @@ if (isset($_SESSION["permiso"]["CENTRAL_ALL"]) or isset($_SESSION["permiso"]["CI
 // HOOK (UI): plugins can add their own boxes/buttons to the circulation home
 if (function_exists('abcd_run_hook')) echo abcd_run_hook('circulation_menu', '');
 ?>
-<script>
-function VerificarInicializacion(){
-	if (confirm("Quiere inicializar las transacciones de préstamo")){
-		self.location.href="../circulation/initialize_trans.php?encabezado=s"
-	}
-}
-</script>
