@@ -385,6 +385,7 @@ function CancelarActualizacion(){
 							case "password":
 								pass = Trim(document.forma1.confirm.value)
 								campo.value = Trim(campo.value)
+								if (campo.value == "" && pass == "" && campo.getAttribute("data-keep") == "1") break
 								if (campo.value == "") {
 									alert("<?php echo $msgstr["falta"] . ": " . $msgstr["password"] ?>")
 									return false
@@ -476,8 +477,9 @@ function CancelarActualizacion(){
 					return;
 				}
 			}
+			var keep_password = (pwd.value == "" && pwd.getAttribute("data-keep") == "1")
 			var allowedchars = /^[0-9a-zA-Z\.,!@#$%^&*?_~\\\-()]+$/;
-			if (!allowedchars.test(pwd.value)) {
+			if (!keep_password && !allowedchars.test(pwd.value)) {
 				alert("<?php echo $msgstr["validpwdchars"] ?>")
 				return
 			}
@@ -987,6 +989,8 @@ if (isset($arrHttp["encabezado"])) {
 				<div class="actions">
 					<?php
 					$backtoscript = $retorno . $return;
+					// Cancel: back to the list that opened the form, which also unlocks the record
+					if ($retorno != "") $backtocancelscript = $retorno . $return;
 					$savescript = "javascript:EnviarForma()";
 					include "../common/inc_cancel.php";
 					include "../common/inc_save.php";
